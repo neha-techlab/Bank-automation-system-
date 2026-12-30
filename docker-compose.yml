@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: apex_bank_app
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_CONFIG=production
+      - DATABASE_URL=postgresql://bank_admin:bank_secure_pass@db:5432/apex_bank_db
+      - SECRET_KEY=apex-cloud-bank-master-secret-2026
+      - JWT_SECRET_KEY=apex-jwt-master-secret-2026
+      - CLOUD_PROVIDER=local
+    depends_on:
+      - db
+    volumes:
+      - ./uploads:/app/uploads
+      - ./backups:/app/backups
+
+  db:
+    image: postgres:15-alpine
+    container_name: apex_bank_postgres
+    environment:
+      POSTGRES_USER: bank_admin
+      POSTGRES_PASSWORD: bank_secure_pass
+      POSTGRES_DB: apex_bank_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
